@@ -1,0 +1,51 @@
+html
+
+<!DOCTYPE html>
+<html lang="zh-CN"> 
+<head> 
+<meta charset="UTF-8">
+<meta name="viewport" 
+content="width=device-width, initial-scale=1.0"> 
+<title>学堂数理化答疑助手</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"微软雅黑",sans-serif;} 
+body{max-width:900px;margin:0 
+auto;padding:20px;background:#f0f4f8;}
+h1{text-align:center;color:#1a73e8;margin-bottom:25px;} 
+.chat-container{height:550px;background:white;border-radius:16px;padding:20px;overflow-y:auto;margin-bottom:20px;border:1px solid #e2e8f0;} 
+.user-bubble{background:#e8f0fe;padding:14px;border-radius:12px;margin:12px 0;text-align:right;max-width:80%;margin-left:auto;} 
+.ai-bubble{background:#e6f4ea;padding:14px;border-radius:12px;margin:12px 0;text-align:left;max-width:80%;margin-right:auto;} 
+.input-bar{display:flex;gap:12px;} #input-box{flex:1;padding:14px;border:1px solid #cbd5e0;border-radius:10px;font-size:16px;} 
+#send-btn{padding:14px 28px;background:#1a73e8;color:white;border:none;border-radius:10px;cursor:pointer;font-size:16px;} 
+</style> 
+</head>
+<body>
+<h1>📚 学堂数理化答疑助手</h1>
+<div class="chat-container" id="chatBox"></div>
+<div class="input-bar">
+<input id="input-box" placeholder="输入数理化题目，AI会一步步给你讲解解答过程"> 
+<button id="send-btn">提交答疑</button> 
+</div>
+<script>
+const chatBox = 
+document.getElementById('chatBox'); const inputBox =
+document.getElementById('input-box'); const sendBtn = 
+document.getElementById('send-btn'); 
+sendBtn.addEventListener('click', async () => { const question = inputBox.value.trim(); if(!question) return alert('请先输入你的题目哦');
+const userMsg =
+document.createElement('div'); 
+userMsg.className = 'user-bubble'; 
+userMsg.innerText = question; 
+chatBox.appendChild(userMsg); 
+inputBox.value = '';
+const res = await fetch('/api/answer', { method: 'POST',
+headers: {'Content-Type':'application/json'},
+body: JSON.stringify({q:question}) })
+const data = await res.json();
+const aiMsg = document.createElement('div');
+aiMsg.className = 'ai-bubble';
+aiMsg.innerText = data.result; 
+chatBox.appendChild(aiMsg); }) 
+</script>
+</body> 
+</html>
