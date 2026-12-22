@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>学堂数智学习助手</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;800;900&display=swap" />
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" integrity="sha384-pPi0zxBAoDu6+JXW/C68UZLvBUUtU+7zonhif43rqj7pxsGyqyqzcian2Rj37Rss" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #FAF8F2;
+    --grid: rgba(180, 172, 156, 0.22);
+    --card: #FFFFFF;
+    --border: #E7E2D6;
+    --ink: #18181B;
+    --sub: #52525B;
+    --muted: #71717A;
+    --teal: #0F766E;
+    --teal-soft: #ECFDF5;
+    --blue: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --red: #DC2626;
+    --red-soft: #FEF2F2;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --purple: #6D28D9;
+    --shadow: 0 4px 18px rgba(24, 24, 27, 0.05);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--ink);
+    min-height: 100vh;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .hidden { display: none !important; }
+  button { font-family: inherit; }
+
+  /* ===== 顶部栏 ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(250, 248, 242, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 11px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-logo {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--teal-soft); display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+  .brand-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .user-pill {
+    font-size: 12px; color: var(--sub); background: var(--card);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 11px; display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+    max-width: 42%;
+  }
+  .user-pill .uname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  .user-pill button {
+    border: none; background: none; color: var(--muted); font-size: 11px; padding: 0; cursor: pointer; text-decoration: underline; flex-shrink: 0;
+  }
+
+  .container { max-width: 560px; margin: 0 auto; padding: 12px 14px 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px;
+  }
+  .card-hd { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .card-title { font-size: 14px; font-weight: 800; }
+  .card-sub { font-size: 11.5px; color: var(--muted); }
+
+  .input, textarea, select {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 11px 13px; font-size: 14px; background: #FCFBFA; color: var(--ink); outline: none;
+    font-family: inherit;
+  }
+  .input:focus, textarea:focus, select:focus { border-color: var(--teal); background: #fff; }
+  .btn {
+    width: 100%; border: none; border-radius: 12px; padding: 12px 15px;
+    font-size: 14px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:active { transform: scale(0.99); }
+  .btn-primary { background: var(--teal); color: #fff; }
+  .err-msg { color: var(--red); font-size: 13px; margin-top: 8px; min-height: 18px; line-height: 1.45; }
+
+  /* ===== 指标卡 ===== */
+  .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .metric {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 10px; box-shadow: var(--shadow); text-align: center;
+  }
+  .metric .n { font-size: 21px; font-weight: 900; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+  .metric .n.teal { color: var(--teal); }
+  .metric .n.blue { color: var(--blue); }
+  .metric .n.red { color: var(--red); }
+  .metric .l { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .metric .d { font-size: 10.5px; margin-top: 2px; font-weight: 700; }
+  .metric .d.up { color: var(--teal); }
+  .metric .d.down { color: var(--red); }
+
+  /* ===== 进度条 ===== */
+  .goal-row { margin-bottom: 10px; }
+  .goal-row:last-child { margin-bottom: 0; }
+  .goal-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 6px; }
+  .goal-top .gl { font-weight: 700; }
+  .goal-top .gv { color: var(--sub); font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; border-radius: 999px; background: #F1EDE3; overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 999px; background: var(--teal); }
+  .bar > i.amber { background: var(--amber); }
+  .bar > i.blue { background: var(--blue); }
+
+  /* ===== 图表 ===== */
+  .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .chart-box { width: 100%; min-height: 280px; }
+  .chart-box.tall { min-height: 300px; }
+
+  /* ===== 筛选 pills ===== */
+  .filter-bar { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+  .f-pill {
+    border: 1px solid var(--border); background: var(--card); color: var(--sub);
+    font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    transition: all .15s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .f-pill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .f-pill .cnt { font-size: 10.5px; font-variant-numeric: tabular-nums; opacity: 0.85; }
+
+  /* ===== 学科筛选条 ===== */
+  .subj-bar { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+  .subj-btn {
+    border: 1px solid var(--border); background: var(--card); border-radius: 11px;
+    padding: 7px 11px; font-size: 12px; font-weight: 700; color: var(--sub); cursor: pointer;
+    display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 62px;
+  }
+  .subj-btn .sb-cnt { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .subj-btn.active { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
+  .subj-btn.active .sb-cnt { color: var(--teal); }
+
+  /* ===== 列表卡片 ===== */
+  .rec-list { display: flex; flex-direction: column; gap: 10px; }
+  .rec-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+    padding: 13px 14px; box-shadow: var(--shadow);
+  }
+  .rec-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .rec-main { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .subj-tag {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 7px; white-space: nowrap;
+  }
+  .rec-type { font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rec-date { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .rec-body { font-size: 12.5px; color: var(--sub); line-height: 1.55; margin-bottom: 9px; }
+  .rec-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--sub); }
+  .rec-meta .m { display: inline-flex; align-items: center; gap: 5px; }
+  .rec-meta .m b { font-variant-numeric: tabular-nums; }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .badge.running { background: var(--blue-soft); color: var(--blue); }
+  .badge.review { background: var(--amber-soft); color: var(--amber); }
+  .badge.mastered { background: var(--teal-soft); color: var(--teal); }
+  .badge.unmastered { background: var(--red-soft); color: var(--red); }
+
+  /* 错题统计 */
+  .wb-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .wb-st {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 8px;
+    text-align: center; box-shadow: var(--shadow);
+  }
+  .wb-st .n { font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .wb-st .l { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  .err-why { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--amber); background: var(--amber-soft); border-radius: 7px; padding: 2px 8px; }
+  .rec-note { font-size: 12px; color: var(--sub); background: #FAF8F2; border-radius: 10px; padding: 8px 10px; margin-top: 8px; line-height: 1.55; }
+  .rec-ops { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .op-btn {
+    border: 1.5px solid var(--border); background: #fff; color: var(--sub);
+    font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 10px; cursor: pointer;
+  }
+  .op-btn.primary { background: var(--teal-soft); border-color: #99F6E4; color: var(--teal); }
+  .op-btn.danger { background: var(--red-soft); border-color: #FECACA; color: var(--red); }
+  .star-btn { border: none; background: none; cursor: pointer; padding: 4px; color: #D6D3D1; }
+  .star-btn.on { color: #F59E0B; }
+
+  /* 好题卡 */
+  .feat-kp { font-size: 11px; font-weight: 800; color: var(--blue); background: var(--blue-soft); border-radius: 7px; padding: 2px 8px; }
+  .feat-diff { font-size: 11px; font-weight: 700; color: var(--purple); }
+  .feat-src { font-size: 11px; color: var(--muted); }
+
+  .empty { text-align: center; padding: 38px 16px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  /* ===== 搜索框 ===== */
+  .search-row { position: relative; margin-bottom: 12px; }
+  .search-row .search-icon {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); display: flex; pointer-events: none;
+  }
+  .search-input {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 11px 13px 11px 38px; font-size: 14px; background: #FCFBFA; color: var(--ink);
+    outline: none; font-family: inherit;
+  }
+  .search-input:focus { border-color: var(--teal); background: #fff; }
+  .search-input::placeholder { color: #9CA3AF; }
+
+  /* ===== 搜题答疑 ===== */
+  .ask-upload {
+    border: 2px dashed #99F6E4; border-radius: 14px; background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 68%);
+    padding: 22px 14px; text-align: center; cursor: pointer; transition: border-color .2s;
+  }
+  .ask-upload.has-img { padding: 10px; border-style: solid; border-color: var(--teal); cursor: default; }
+  .ask-upload .up-icon {
+    width: 48px; height: 48px; margin: 0 auto 9px; border-radius: 14px;
+    background: #CCFBF1; color: var(--teal); display: flex; align-items: center; justify-content: center;
+  }
+  .ask-upload .up-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .ask-upload .up-sub { font-size: 12px; color: var(--muted); }
+  .ask-preview { width: 100%; max-height: 260px; object-fit: contain; border-radius: 10px; background: #f4f4f5; }
+  .ask-field-row { display: flex; gap: 10px; margin: 12px 0; flex-wrap: wrap; }
+  .ask-field-row .field { flex: 1; min-width: 130px; margin: 0; }
+  .ask-field-row .field label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 6px; }
+  .type-chips { display: flex; gap: 7px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .type-chip {
+    border: 1px solid var(--border); background: #FAF8F2; color: var(--sub);
+    font-size: 12px; padding: 6px 12px; border-radius: 999px; cursor: pointer; user-select: none;
+  }
+  .type-chip.active { background: var(--teal); color: #fff; border-color: var(--teal); font-weight: 700; }
+  .ask-kp-hd { font-size: 12px; color: var(--sub); margin: 10px 0 6px; }
+
+  .steps { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .steps li { display: flex; gap: 10px; font-size: 12.5px; color: var(--sub); line-height: 1.6; }
+  .steps .step-no {
+    width: 20px; height: 20px; border-radius: 7px; background: var(--teal-soft); color: var(--teal);
+    font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+  }
+  .qa-answer { margin-top: 10px; background: var(--teal-soft); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; color: #115E59; line-height: 1.55; }
+  .qa-section-hd { font-size: 12.5px; font-weight: 800; color: var(--teal); margin: 12px 0 4px; }
+
+  /* 薄弱点 / 动态列表 */
+  .weak-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #F1EDE3; }
+  .weak-row:last-child { border-bottom: none; }
+  .weak-row .wk-name { flex: 1; min-width: 0; }
+  .weak-row .wk-name .t { font-size: 13px; font-weight: 700; }
+  .weak-row .wk-name .d { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .weak-row .wk-val { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--red); }
+  .feed-row { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #F1EDE3; }
+  .feed-row:last-child { border-bottom: none; }
+  .feed-row .feed-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); flex-shrink: 0; margin-top: 6px; }
+  .feed-row .feed-main { flex: 1; min-width: 0; }
+  .feed-row .feed-t { font-size: 12.5px; font-weight: 700; }
+  .feed-row .feed-d { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ===== 底部导航 ===== */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(255,255,255,0.97); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tab-btn {
+    border: none; background: none; padding: 7px 2px 7px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 10.5px; font-weight: 700; color: var(--muted); cursor: pointer;
+  }
+  .tab-btn.active { color: var(--teal); }
+  .tab-icon { line-height: 1; display: flex; }
+  .tab-label { letter-spacing: 0.2px; }
+
+  .toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+    background: rgba(24,24,27,0.92); color: #fff; padding: 9px 16px;
+    border-radius: 999px; font-size: 13px; z-index: 150; display: none; max-width: 90vw; text-align: center;
+  }
+
+  @media (max-width: 380px) {
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .metric .n { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 主视图 ===== -->
+<div id="mainView" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10 12 5 2 10l10 5 10-5Z"/>
+          <path d="M6 12.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-3.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">学堂数智学习助手</div>
+        <div class="brand-sub">学情量化管理 · 学习状态一屏掌握</div>
+      </div>
+    </div>
+    <div class="user-pill">
+      <span class="uname" id="topName">学生</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== Tab 1: 搜题答疑 ===== -->
+    <section id="tabAsk">
+      <div class="card">
+        <input id="askFile" type="file" accept="image/*" class="hidden" onchange="onAskImage(event)" />
+        <div class="ask-upload" id="askUpload" onclick="pickAskImage()">
+          <div id="askUploadEmpty">
+            <div class="up-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
+                <circle cx="12" cy="12" r="3.2"/>
+              </svg>
+            </div>
+            <div class="up-title">拍照 / 上传题目</div>
+            <div class="up-sub">九科题目直接拍，也可下方打字搜题</div>
+          </div>
+          <img id="askPreview" class="ask-preview hidden" alt="题目预览" />
+        </div>
+
+        <div class="ask-field-row">
+          <div class="field">
+            <label for="askGrade">年级</label>
+            <select id="askGrade" onchange="onAskFilterChange()">
+              <option value="all">全部年级</option>
+              <option value="g1">高一</option><option value="g2">高二</option><option value="g3">高三</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="askSubj">学科</label>
+            <select id="askSubj" onchange="onAskFilterChange()">
+              <option value="all">自动识别</option>
+              <option value="math">数学</option><option value="physics">物理</option><option value="chemistry">化学</option>
+              <option value="chinese">语文</option><option value="english">英语</option><option value="biology">生物</option>
+              <option value="geography">地理</option><option value="history">历史</option><option value="politics">政治／道法</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="askQuery">题干关键词</label>
+            <input id="askQuery" class="input" type="text" placeholder="输入题干、考点或题目描述" oninput="state.askQuery=this.value" />
+          </div>
+        </div>
+
+        <div class="type-chips" id="askTypeChips">
+          <button type="button" class="type-chip active" data-tp="all" onclick="setAskType('all')">不限题型</button>
+          <button type="button" class="type-chip" data-tp="选择题" onclick="setAskType('选择题')">选择题</button>
+          <button type="button" class="type-chip" data-tp="填空题" onclick="setAskType('填空题')">填空题</button>
+          <button type="button" class="type-chip" data-tp="解答题" onclick="setAskType('解答题')">解答题</button>
+          <button type="button" class="type-chip" data-tp="作文" onclick="setAskType('作文')">作文</button>
+        </div>
+
+        <div class="ask-kp-hd">知识点</div>
+        <div class="type-chips" id="askKpChips"></div>
+
+        <button type="button" class="btn btn-primary" onclick="submitAsk()">搜题求解答</button>
+      </div>
+
+      <div id="askResult"></div>
+    </section>
+
+    <!-- ===== Tab 2: 学情看板 ===== -->
+    <section id="tabDash" class="hidden">
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="n teal" id="mToday">--</div>
+          <div class="l">今日练习</div>
+          <div class="d up" id="mTodayDelta"></div>
+        </div>
+        <div class="metric">
+          <div class="n" id="mTotal">--</div>
+          <div class="l">累计题量</div>
+          <div class="d" id="mTotalDelta"></div>
+        </div>
+        <div class="metric">
+          <div class="n blue" id="mAcc">--</div>
+          <div class="l">近期正确率</div>
+          <div class="d up" id="mAccDelta"></div>
+        </div>
+        <div class="metric">
+          <div class="n red" id="mStreak">--</div>
+          <div class="l">连续打卡</div>
+          <div class="d" id="mStreakDelta">天</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">本周学习目标</div>
+          <div class="card-sub">量化进度跟踪</div>
+        </div>
+        <div class="goal-row">
+          <div class="goal-top"><span class="gl">本周练习题量（目标 120 题）</span><span class="gv" id="goalQ">--</span></div>
+          <div class="bar"><i id="goalQBar"></i></div>
+        </div>
+        <div class="goal-row">
+          <div class="goal-top"><span class="gl">错题复练完成率（目标 100%）</span><span class="gv" id="goalR">--</span></div>
+          <div class="bar"><i class="amber" id="goalRBar"></i></div>
+        </div>
+        <div class="goal-row">
+          <div class="goal-top"><span class="gl">薄弱知识点突破（目标 6 个）</span><span class="gv" id="goalK">--</span></div>
+          <div class="bar"><i class="blue" id="goalKBar"></i></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">近 7 天练习趋势</div>
+          <div class="card-sub">题量与正确率</div>
+        </div>
+        <div id="trendChart" class="chart-box tall"></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">九科掌握度</div>
+            <div class="card-sub">%</div>
+          </div>
+          <div id="masterChart" class="chart-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-title">错题构成</div>
+            <div class="card-sub">按错因归类</div>
+          </div>
+          <div id="wrongChart" class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">薄弱知识点 Top</div>
+          <div class="card-sub">掌握度偏低 · 优先突破</div>
+        </div>
+        <div id="weakList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">最近学习动态</div>
+          <div class="card-sub">最新练习记录</div>
+        </div>
+        <div id="feedList"></div>
+      </div>
+    </section>
+
+    <!-- ===== Tab 3: 练习记录 ===== -->
+    <section id="tabLog" class="hidden">
+      <div class="search-row">
+        <span class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+        <input id="logQuery" class="search-input" type="text" placeholder="搜索题干、考点或学科" oninput="state.logQuery=this.value;renderLog()" />
+      </div>
+      <div class="filter-bar" id="logFilterBar">
+        <button type="button" class="f-pill active" data-qf="all" onclick="setLogFilter('all')">全部</button>
+        <button type="button" class="f-pill" data-qf="running" onclick="setLogFilter('running')">进行中</button>
+        <button type="button" class="f-pill" data-qf="review" onclick="setLogFilter('review')">待复盘</button>
+        <button type="button" class="f-pill" data-qf="mastered" onclick="setLogFilter('mastered')">已掌握</button>
+      </div>
+      <div id="logList" class="rec-list"></div>
+    </section>
+
+    <!-- ===== Tab 4: 精选好题 ===== -->
+    <section id="tabFeat" class="hidden">
+      <div class="search-row">
+        <span class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+        <input id="featQuery" class="search-input" type="text" placeholder="搜索题干或考点" oninput="state.featQuery=this.value;renderFeat()" />
+      </div>
+      <div class="filter-bar" id="featFilterBar">
+        <button type="button" class="f-pill active" data-kp="all" onclick="setFeatFilter('all')">全部考点</button>
+      </div>
+      <div id="featList" class="rec-list"></div>
+    </section>
+
+    <!-- ===== Tab 5: 错题本 ===== -->
+    <section id="tabWb" class="hidden">
+      <div class="wb-stats">
+        <div class="wb-st"><div class="n" id="wbTotal">--</div><div class="l">当前错题</div></div>
+        <div class="wb-st"><div class="n" style="color:var(--red)" id="wbUnmastered">--</div><div class="l">待攻克</div></div>
+        <div class="wb-st"><div class="n" style="color:var(--teal)" id="wbMastered">--</div><div class="l">已掌握</div></div>
+      </div>
+
+      <div class="search-row">
+        <span class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+        <input id="wbQuery" class="search-input" type="text" placeholder="搜索题干、错因或我的笔记" oninput="state.wbQuery=this.value;renderWb()" />
+      </div>
+      <div class="subj-bar" id="wbSubjBar"></div>
+
+      <div class="filter-bar" id="wbMasteryBar">
+        <button type="button" class="f-pill active" data-mf="all" onclick="setWbMastery('all')">全部状态</button>
+        <button type="button" class="f-pill" data-mf="starred" onclick="setWbMastery('starred')">重点标记</button>
+        <button type="button" class="f-pill" data-mf="unmastered" onclick="setWbMastery('unmastered')">待攻克</button>
+        <button type="button" class="f-pill" data-mf="mastered" onclick="setWbMastery('mastered')">已掌握</button>
+      </div>
+
+      <div id="wbList" class="rec-list"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button id="navAsk" class="tab-btn active" onclick="switchTab('ask')">
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/>
+        </svg>
+      </span>
+      <span class="tab-label">搜题答疑</span>
+    </button>
+    <button id="navDash" class="tab-btn" onclick="switchTab('dash')">
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+        </svg>
+      </span>
+      <span class="tab-label">学情看板</span>
+    </button>
+    <button id="navLog" class="tab-btn" onclick="switchTab('log')">
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>
+        </svg>
+      </span>
+      <span class="tab-label">练习记录</span>
+    </button>
+    <button id="navFeat" class="tab-btn" onclick="switchTab('feat')">
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 2 3 6.5 7 1-5 4.8 1.3 7L12 17l-6.3 4.3L7 14.3 2 9.5l7-1Z"/>
+        </svg>
+      </span>
+      <span class="tab-label">精选好题</span>
+    </button>
+    <button id="navWb" class="tab-btn" onclick="switchTab('wb')">
+      <span class="tab-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        </svg>
+      </span>
+      <span class="tab-label">错题本</span>
+    </button>
+  </nav>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ==================== 模拟数据 ==================== */
+const SUBJ = {
+  math:      { name: "数学",  color: "#0F766E" },
+  physics:   { name: "物理",  color: "#1D4ED8" },
+  chemistry: { name: "化学",  color: "#6D28D9" },
+  chinese:   { name: "语文",  color: "#BE123C" },
+  english:   { name: "英语",  color: "#B45309" },
+  biology:   { name: "生物",  color: "#059669" },
+  geography: { name: "地理",  color: "#0284C7" },
+  history:   { name: "历史",  color: "#9333EA" },
+  politics:  { name: "政治",  color: "#B82927" }
+};
+
+/* 近 7 天趋势（初始为空，随练习记录生成） */
+const trend = [];
+
+/* 九科掌握度（初始为空，按练习记录计算） */
+const mastery = [];
+
+/* 错题构成（初始为空） */
+const wrongByCause = [];
+
+/* 练习记录（初始为空） */
+const logRecords = [];
+
+/* 错题本（初始为空） */
+const wrongRecords = [];
+
+/* 年级 */
+const GRADES = ["g1", "g2", "g3"];
+const GRADE_NAME = { g1: "高一", g2: "高二", g3: "高三" };
+
+/* 九科 × 年级知识点大纲（主干章节，按通行人教版体系整理） */
+const KNOWLEDGE_MAP = {
+  math: {
+    g1: ["集合与常用逻辑用语", "一元二次函数、方程与不等式", "函数的概念与性质", "指数函数与对数函数", "三角函数"],
+    g2: ["数列", "平面向量与复数", "立体几何初步", "空间向量与立体几何", "直线和圆的方程", "圆锥曲线"],
+    g3: ["导数及其应用", "计数原理与概率统计", "随机变量及其分布", "数列与不等式综合", "圆锥曲线与导数综合"]
+  },
+  physics: {
+    g1: ["运动的描述", "匀变速直线运动", "相互作用（力）", "牛顿运动定律", "曲线运动", "万有引力与航天"],
+    g2: ["机械能守恒", "动量与动量守恒", "静电场", "恒定电流", "磁场", "电磁感应"],
+    g3: ["交变电流与传感器", "近代物理初步", "热学", "机械振动与机械波", "光学与电磁波"]
+  },
+  chemistry: {
+    g1: ["物质分类与离子反应", "氧化还原反应", "金属及其化合物", "非金属及其化合物", "物质结构基础与元素周期律"],
+    g2: ["化学反应与能量", "化学反应速率与化学平衡", "水溶液中的离子平衡", "有机化合物基础", "电化学"],
+    g3: ["有机化学综合", "物质结构与性质", "化学实验综合", "化学计算与工艺流程"]
+  },
+  chinese: {
+    g1: ["现代文阅读（信息类/文学类）", "文言文阅读", "古诗词鉴赏", "名篇名句默写", "语言文字运用", "记叙文与散文写作"],
+    g2: ["议论文写作", "小说与戏剧阅读", "文言文实词虚词", "古代诗歌比较鉴赏", "实用类文本阅读"],
+    g3: ["现代文综合冲刺", "文言文综合翻译", "古诗比较鉴赏", "作文审题立意与升格", "语言文字运用冲刺"]
+  },
+  english: {
+    g1: ["语音与词汇基础", "句子成分与基本时态", "完形填空基础", "阅读理解细节题", "记叙文写作"],
+    g2: ["定语从句与名词性从句", "阅读理解推断/主旨题", "完形填空进阶", "读后续写与概要写作", "语法填空"],
+    g3: ["阅读七选五与长难句", "书面表达升格", "高频词汇与熟词生义", "听力与口语表达", "模拟卷套题训练"]
+  },
+  biology: {
+    g1: ["细胞的分子组成", "细胞结构与物质运输", "细胞代谢（光合/呼吸）", "细胞的生命历程"],
+    g2: ["遗传的分子基础", "遗传的基本规律", "变异与进化", "生命活动的调节", "植物激素调节"],
+    g3: ["生物与环境", "生态系统及其稳定性", "稳态与免疫", "生物技术与工程", "实验探究综合"]
+  },
+  geography: {
+    g1: ["地球与地图", "宇宙中的地球", "大气受热过程与天气气候", "水循环与洋流", "地表形态塑造"],
+    g2: ["人口与城市", "产业区位因素", "区域可持续发展", "自然地理环境整体性与差异性"],
+    g3: ["区域地理综合", "地理图表判读", "人文地理专题", "国土整治与生态保护", "地理过程分析"]
+  },
+  history: {
+    g1: ["先秦至明清制度与文化", "中国古代政治制度", "近代列强侵华与中国人民抗争"],
+    g2: ["世界古代与近代文明", "工业革命与世界市场", "20 世纪战争与和平"],
+    g3: ["中国近现代史专题", "世界史专题", "史料实证与历史解释", "改革与历史人物评价"]
+  },
+  politics: {
+    g1: ["中国特色社会主义", "经济与社会", "公民与法治基础"],
+    g2: ["政治与法治", "哲学与文化", "逻辑与思维入门"],
+    g3: ["经济与社会生活专题", "哲学主观题综合", "政治主观题模板", "时政热点与材料分析"]
+  }
+};
+
+/* 内置题库（供搜题匹配，含分步解析） */
+const questionBank = [
+  /* ===== 数学 ===== */
+  { id: 101, grade: "g1", subj: "math", kp: "集合与常用逻辑用语", type: "选择题", diff: "中等", src: "高一 · 集合专练",
+    title: "已知集合 A={x|x²-3x+2≤0}，B={x|1<x<3}，求 A∩B 与 A∪B。",
+    steps: ["解不等式 x²-3x+2≤0 得 A=[1,2]。", "结合 B=(1,3) 取交集与并集。", "区间端点单独核对是否包含。"],
+    answer: "A∩B=(1,2]，A∪B=[1,3)。" },
+  { id: 102, grade: "g1", subj: "math", kp: "函数的概念与性质", type: "解答题", diff: "中等", src: "高一 · 函数单调性",
+    title: "用定义证明 f(x)=x+1/x 在 (1,+∞) 上单调递增，并求最小值。",
+    steps: ["任取 1<x₁<x₂，作差 f(x₁)-f(x₂) 并因式分解。", "判断各因子符号，得出差的正负。", "由基本不等式求 f(x) 的最小值。"],
+    answer: "f(x) 在 (1,+∞) 单调递增；x=1 时取最小值 2。" },
+  { id: 103, grade: "g2", subj: "math", kp: "数列", type: "解答题", diff: "中等", src: "高二 · 求和专题",
+    title: "已知数列 {aₙ} 的通项 aₙ = n·2ⁿ，求前 n 项和 Sₙ。",
+    steps: ["识别为等差 × 等比结构，采用错位相减法。", "写出 Sₙ 后两边乘公比 2，错位相减。", "中间项构成等比数列求和，整理得闭式。"],
+    answer: "Sₙ = (n-1)·2ⁿ⁺¹ + 2。" },
+  { id: 104, grade: "g2", subj: "math", kp: "平面向量与复数", type: "选择题", diff: "中等", src: "高二 · 向量数量积",
+    title: "已知向量 a=(1,2)，b=(x,-1)，且 a⊥b，求 x 及 |a+b|。",
+    steps: ["垂直条件下数量积为 0：1·x+2·(-1)=0。", "解得 x=2，求 a+b 坐标。", "由坐标求模长。"],
+    answer: "x=2，a+b=(3,1)，|a+b|=√10。" },
+  { id: 105, grade: "g2", subj: "math", kp: "圆锥曲线", type: "解答题", diff: "中难", src: "高二 · 椭圆弦长",
+    title: "已知椭圆 C: x²/4 + y² = 1，过右焦点 F 的直线 l 与椭圆交于 A、B 两点，求弦长 |AB| 的取值范围。",
+    steps: ["由方程得 a=2, b=1，右焦点 F(√3, 0)。", "设直线 x=my+√3 代入椭圆，用韦达定理求 y₁+y₂、y₁y₂。", "弦长 |AB|=√(1+m²)·|y₁-y₂|，结合判别式分类讨论。"],
+    answer: "|AB| ∈ [1, 4]，通径时取最小 1，长轴端点连线时取最大 4。" },
+  { id: 106, grade: "g3", subj: "math", kp: "导数及其应用", type: "解答题", diff: "较难", src: "高三 · 高频失分点",
+    title: "讨论 f(x)=x³-3ax+1 的单调区间，并求零点个数随参数 a 的变化。",
+    steps: ["求导 f′(x)=3x²-3a，按 a 是否大于 0 分类。", "a≤0 时导数恒非负；a>0 时求两极值点 x=±√a。", "比较极值与 0 的符号，汇总零点个数结论。"],
+    answer: "a≤0 时 1 个零点；0<a<1 时 3 个；a=1 时 2 个；a>1 时 1 个。" },
+  { id: 107, grade: "g3", subj: "math", kp: "计数原理与概率统计", type: "解答题", diff: "中等", src: "高三 · 排列组合",
+    title: "5 人排成一排，甲乙不相邻的排法有多少种？",
+    steps: ["先排其余 3 人，形成 4 个空隙。", "甲乙插入空隙保证不相邻。", "用分步乘法计数原理相乘。"],
+    answer: "排法共 A₃³·A₄² = 72 种。" },
+
+  /* ===== 物理 ===== */
+  { id: 201, grade: "g1", subj: "physics", kp: "匀变速直线运动", type: "选择题", diff: "中等", src: "高一 · 运动学",
+    title: "汽车以 20 m/s 行驶，刹车加速度大小 5 m/s²，求刹车后 6 s 内的位移。",
+    steps: ["先求停车时间 t₀=v₀/a=4 s。", "6 s 内实际只运动 4 s，按停车时间计算。", "用位移公式 x=v₀t₀-at₀²/2 求位移。"],
+    answer: "停车时间 4 s，位移 x=40 m，第 5、6 s 汽车静止。" },
+  { id: 202, grade: "g1", subj: "physics", kp: "牛顿运动定律", type: "选择题", diff: "中等", src: "高一 · 连接体",
+    title: "两物块用轻绳连接在光滑水平面上，受水平拉力 F 作用，判断绳中拉力与加速度方向。",
+    steps: ["整体法求共同加速度 a=F/(m₁+m₂)。", "隔离未受拉力物块，绳拉力提供其加速度。", "加速度方向与合外力 F 同向。"],
+    answer: "绳拉力 T=m₂·F/(m₁+m₂)，加速度与 F 同向。" },
+  { id: 203, grade: "g2", subj: "physics", kp: "动量与动量守恒", type: "解答题", diff: "中难", src: "高二 · 碰撞模型",
+    title: "质量 m₁=2 kg 的物块以 3 m/s 追上静止的 m₂=1 kg 物块，完全非弹性碰撞后求共同速度。",
+    steps: ["碰撞过程动量守恒。", "m₁v₀=(m₁+m₂)v 列方程。", "代入数据求共同速度。"],
+    answer: "共同速度 v=2 m/s，方向与初速度相同。" },
+  { id: 204, grade: "g2", subj: "physics", kp: "静电场", type: "选择题", diff: "中等", src: "高二 · 电场强度",
+    title: "点电荷 Q 产生的电场中，距 r 处放入试探电荷 q，求电场强度大小与方向。",
+    steps: ["由库仑定律求 F=kQq/r²。", "场强 E=F/q=kQ/r²，与试探电荷无关。", "方向沿点电荷与试探电荷连线，正电荷背离源电荷。"],
+    answer: "E=kQ/r²，方向由源电荷电性与位置决定。" },
+  { id: 205, grade: "g2", subj: "physics", kp: "电磁感应", type: "解答题", diff: "较难", src: "高二 · 压轴题",
+    title: "双导轨间距 L，导体棒质量 m 在匀强磁场 B 中以初速度 v₀ 运动，分析安培力冲量与最终速度。",
+    steps: ["E=BLv，I=E/R，安培力 F=BIL 与运动方向相反。", "由动量定理，安培力冲量等于动量变化。", "结合 q=ΔΦ/R 关联位移；导轨足够长时最终静止。"],
+    answer: "冲量大小等于 mv₀，最终速度为 0，过程电荷量 q=mv₀/(BL)。" },
+  { id: 206, grade: "g3", subj: "physics", kp: "机械振动与机械波", type: "选择题", diff: "中等", src: "高三 · 波动图像",
+    title: "由波动图像判断波的传播方向、质点振动方向与波长、波速。",
+    steps: ["从图像读出波长 λ 与振幅。", "用上下坡法判断质点振动方向与波传播方向。", "由 v=λ/T 结合周期求波速。"],
+    answer: "波速 v=λ/T；传播方向与质点振动方向可由图像按上下坡法判定。" },
+
+  /* ===== 化学 ===== */
+  { id: 301, grade: "g1", subj: "chemistry", kp: "物质分类与离子反应", type: "选择题", diff: "中等", src: "高一 · 离子共存",
+    title: "判断溶液中 Ba²⁺、Na⁺、Cl⁻、SO₄²⁻ 能否大量共存，并写出相关离子方程式。",
+    steps: ["审视是否生成沉淀、气体或弱电解质。", "Ba²⁺ 与 SO₄²⁻ 生成 BaSO₄ 沉淀。", "写出沉淀反应的离子方程式。"],
+    answer: "Ba²⁺ 与 SO₄²⁻ 不能大量共存；Ba²⁺+SO₄²⁻=BaSO₄↓。" },
+  { id: 302, grade: "g1", subj: "chemistry", kp: "氧化还原反应", type: "填空题", diff: "中等", src: "高一 · 电子转移",
+    title: "分析反应 2FeCl₃+Cu=2FeCl₂+CuCl₂ 中氧化剂、还原剂与电子转移方向。",
+    steps: ["标出 Fe、Cu 化合价变化。", "Fe³⁺ 降价被还原，作氧化剂；Cu 升价被氧化，作还原剂。", "统计每个 Cu 转移 2 个电子。"],
+    answer: "氧化剂 FeCl₃，还原剂 Cu；每 mol Cu 失去 2 mol 电子。" },
+  { id: 303, grade: "g2", subj: "chemistry", kp: "化学反应速率与化学平衡", type: "选择题", diff: "中等", src: "高二 · 平衡移动",
+    title: "恒温恒容下 N₂+3H₂ ⇌ 2NH₃ 达平衡，再充入 N₂，判断平衡移动方向与 NH₃ 百分含量变化。",
+    steps: ["增大反应物 N₂ 浓度，平衡正向移动。", "NH₃ 物质的量增加，但总物质的量也增大。", "百分含量需结合投料比具体判断，不一定升高。"],
+    answer: "平衡正向移动；NH₃ 物质的量增加，百分含量视投料比而定。" },
+  { id: 304, grade: "g2", subj: "chemistry", kp: "电化学", type: "解答题", diff: "中难", src: "高二 · 原电池",
+    title: "铜锌原电池中判断正负极、电极反应式与电子、电流流向。",
+    steps: ["锌较活泼作负极，失电子发生氧化反应。", "铜作正极，H⁺ 在正极得电子生成 H₂。", "电子由负极经外电路流向正极，电流方向相反。"],
+    answer: "负极 Zn-2e⁻=Zn²⁺，正极 2H⁺+2e⁻=H₂↑；电子 Zn→外电路→Cu。" },
+  { id: 305, grade: "g3", subj: "chemistry", kp: "有机化学综合", type: "解答题", diff: "较难", src: "高三 · 有机推断",
+    title: "由官能团特征反应推断有机物结构，判断反应类型并书写酯化反应方程式。",
+    steps: ["由红外/核磁信息与特征反应定位官能团。", "判断取代、加成、消去、酯化等反应类型。", "按酸脱羟基醇脱氢书写酯化方程式。"],
+    answer: "依据官能团与反应条件推断结构；酯化反应生成酯和水。" },
+
+  /* ===== 语文 ===== */
+  { id: 401, grade: "g1", subj: "chinese", kp: "文言文阅读", type: "填空题", diff: "中等", src: "高一 · 实词专练",
+    title: "翻译文言句中实词采分点，落实词类活用与特殊句式的直译。",
+    steps: ["圈出古今异义、通假字与活用现象。", "特殊句式先调语序再直译。", "逐字对应，补充省略成分，确保采分点无脱落。"],
+    answer: "直译为主，实词逐一落实；活用与句式按现代汉语语序调整后翻译。" },
+  { id: 402, grade: "g2", subj: "chinese", kp: "议论文写作", type: "解答题", diff: "中等", src: "高二 · 论据升格",
+    title: "围绕“坚持与成就”拟定议论文分论点，并选用事实论据支撑。",
+    steps: ["确立中心论点，按“是什么—为什么—怎么做”分解分论点。", "每个分论点配一个典型事实论据并分析扣题。", "安排并列或递进结构，段首亮观点。"],
+    answer: "分论点并列递进，论据与论点一一对应，避免例子堆砌不分析。" },
+  { id: 403, grade: "g3", subj: "chinese", kp: "作文审题立意与升格", type: "解答题", diff: "中难", src: "高三 · 作文冲刺",
+    title: "针对材料作文抓核心立意，避免偏题，并把普通论点升格为辩证表达。",
+    steps: ["圈画材料关键词与情感倾向，确定写作范围。", "由单一结论升级为辩证视角（如条件、限度、转化）。", "拟写明确标题，开头引材料亮观点。"],
+    answer: "立意须紧扣材料核心；升格后表达兼顾两面，不绝对化。" },
+
+  /* ===== 英语 ===== */
+  { id: 501, grade: "g1", subj: "english", kp: "句子成分与基本时态", type: "选择题", diff: "中等", src: "高一 · 时态辨析",
+    title: "选择正确时态：I ____ (read) the book twice and will recommend it to you.",
+    steps: ["找时间标志与动作先后关系。", "twice 表示到目前为止的经历，用现在完成时。", "核对主谓一致与动词过去分词形式。"],
+    answer: "填 have read；现在完成时表示过去经历对现在的影响。" },
+  { id: 502, grade: "g2", subj: "english", kp: "定语从句与名词性从句", type: "选择题", diff: "中等", src: "高二 · 从句辨析",
+    title: "判断先行词与关系词，选择正确的定语从句引导词。",
+    steps: ["先找先行词是人还是物、在从句中作什么成分。", "作主语/宾语用 that/which，作定语用 whose。", "介词后指物用 which，指人用 whom。"],
+    answer: "依据先行词成分选关系词；缺主宾用 that/which/who，缺定语用 whose。" },
+  { id: 503, grade: "g2", subj: "english", kp: "阅读理解推断/主旨题", type: "选择题", diff: "中等", src: "高二 · 推断题",
+    title: "阅读长难句后，根据上下文语境推断作者态度，并排除干扰项设错点。",
+    steps: ["定位关键词所在句，划出转折与评价性词汇。", "区分事实陈述与主观评价，判断态度词褒贬。", "干扰项常以偏概全、偷换概念，逐项回文核对。"],
+    answer: "依据态度词与转折逻辑选定，优先回文定位，避免凭印象选择。" },
+  { id: 504, grade: "g3", subj: "english", kp: "读后续写与概要写作", type: "解答题", diff: "中难", src: "高三 · 续写升格",
+    title: "根据故事前文与两段段首句，续写情节并保证动作、情绪与原文衔接。",
+    steps: ["梳理人物、冲突与线索，预测合理走向。", "紧扣两段段首句展开，加入动作与情绪细节描写。", "检查时态一致、衔接词使用与词数要求。"],
+    answer: "续写情节合理、细节具体，时态与人称与原文保持一致。" },
+
+  /* ===== 生物 ===== */
+  { id: 601, grade: "g1", subj: "biology", kp: "细胞代谢（光合/呼吸）", type: "解答题", diff: "中等", src: "高一 · 代谢专题",
+    title: "比较光合作用与有氧呼吸的场所、原料、产物与能量变化。",
+    steps: ["分别回忆光合与呼吸的反应场所与总反应式。", "对照原料、产物、能量去向列表比较。", "联系二者在物质与能量上的联系。"],
+    answer: "光合在叶绿体储能合成有机物，呼吸在线粒体分解有机物释放能量，二者物质循环互补。" },
+  { id: 602, grade: "g2", subj: "biology", kp: "遗传的基本规律", type: "解答题", diff: "较难", src: "高二 · 遗传大题",
+    title: "两对相对性状独立遗传，亲本 AaBb × AaBb，求后代显性纯合子与双隐性个体比例。",
+    steps: ["逐对拆分：Aa×Aa 后代 AA 占 1/4，aa 占 1/4。", "两对基因自由组合，用乘法原理合并。", "AABB=1/4×1/4=1/16；aabb=1/4×1/4=1/16。"],
+    answer: "AABB 与 aabb 各占 1/16。" },
+  { id: 603, grade: "g3", subj: "biology", kp: "生态系统及其稳定性", type: "选择题", diff: "中等", src: "高三 · 生态专题",
+    title: "分析生态系统的能量流动特点、营养级与碳循环途径。",
+    steps: ["梳理食物链与营养级划分。", "能量单向流动、逐级递减，传递效率约 10%~20%。", "碳在生物群落与无机环境间以 CO₂ 形式循环。"],
+    answer: "能量单向流动逐级递减；碳循环以 CO₂ 形式在群落与环境间往返。" },
+
+  /* ===== 地理 ===== */
+  { id: 701, grade: "g1", subj: "geography", kp: "大气受热过程与天气气候", type: "选择题", diff: "中等", src: "高一 · 气候判读",
+    title: "根据气温曲线与降水柱状图，判断气候类型并区分夏雨型与冬雨型。",
+    steps: ["以最冷月气温定温度带（热带/亚热带/温带）。", "看降水季节分配：夏雨型集中夏季，冬雨型集中冬季。", "结合年较差与年降水量锁定气候类型。"],
+    answer: "以温定带、以水定型；冬雨型为地中海气候，夏雨型如季风、草原气候。" },
+  { id: 702, grade: "g2", subj: "geography", kp: "产业区位因素", type: "解答题", diff: "中等", src: "高二 · 农业区位",
+    title: "分析某地发展农业的有利自然区位与社会经济区位条件。",
+    steps: ["自然条件从气候、地形、土壤、水源分析。", "社会经济条件从市场、交通、劳动力、技术、政策分析。", "结合区域特征逐条对应并评价限制因素。"],
+    answer: "从自然与人文两方面分点作答，区位优势与限制条件并述。" },
+  { id: 703, grade: "g3", subj: "geography", kp: "区域地理综合", type: "解答题", diff: "中难", src: "高三 · 区域分析",
+    title: "结合区域位置、地形与气候，分析区域自然环境特征与开发方向。",
+    steps: ["先定位经纬度与海陆位置，确定区域背景。", "从地形、气候、水文、植被归纳自然特征。", "依据资源与环境承载力提出合理开发与保护方向。"],
+    answer: "区域分析按“位置—地形—气候—水文—植被—人类活动”链条展开。" },
+
+  /* ===== 历史 ===== */
+  { id: 801, grade: "g1", subj: "history", kp: "中国古代政治制度", type: "填空题", diff: "中等", src: "高一 · 制度梳理",
+    title: "梳理分封制、郡县制、三省六部制等古代政治制度的演变与作用。",
+    steps: ["按朝代顺序列出制度及其内容。", "概括中央集权与官僚体系的发展趋势。", "结合具体制度分析对国家治理的作用。"],
+    answer: "古代政治制度沿加强中央集权、完善官僚体系的方向演变。" },
+  { id: 802, grade: "g3", subj: "history", kp: "中国近现代史专题", type: "填空题", diff: "中等", src: "高三 · 时间线",
+    title: "按时间先后排列近代不平等条约、战争与改革事件，理清发展线索。",
+    steps: ["按条约—战争—改革三条线索分别排序。", "以关键年份锚定事件节点，标注因果与继承关系。", "对照时间轴反复回顾，避免顺序混淆。"],
+    answer: "以条约与战争为时间锚点，改革与近代化进程按先后顺序串联记忆。" },
+
+  /* ===== 政治 ===== */
+  { id: 901, grade: "g3", subj: "politics", kp: "哲学主观题综合", type: "解答题", diff: "中等", src: "高三 · 答题模板",
+    title: "运用唯物辩证法原理，结合材料分析问题，写出原理＋方法论＋材料分析三段式答案。",
+    steps: ["审设问限定的知识范围，匹配对应原理与方法论。", "原理写观点，方法论写做法，再结合材料关键词逐条对应。", "分点作答，先观点后材料，确保采分点齐全。"],
+    answer: "按“原理—方法论—材料分析”三段式分点作答，原理与材料一一对应。" }
+];
+
+/* ==================== 应用状态 ==================== */
+const state = {
+  tab: "ask",
+  logFilter: "all",
+  featFilter: "all",
+  wbSubj: "all",
+  wbMastery: "all",
+  askSubj: "all",
+  askGrade: "all",
+  askType: "all",
+  askKp: "all",
+  askQuery: "",
+  askImage: "",
+  logQuery: "",
+  featQuery: "",
+  wbQuery: ""
+};
+
+const STATUS_META = {
+  running:   { label: "进行中", cls: "running" },
+  review:    { label: "待复盘", cls: "review" },
+  mastered:  { label: "已掌握", cls: "mastered" }
+};
+const WB_STATUS_META = {
+  unmastered: { label: "待攻克", cls: "unmastered" },
+  mastered:   { label: "已掌握", cls: "mastered" }
+};
+
+/* ==================== 工具 ==================== */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = "none"; }, 1800);
+}
+function kwMatch(fields, q) {
+  if (!q) return true;
+  return fields.some(f => String(f).toLowerCase().includes(q));
+}
+function nextId(arr) { return arr.reduce((m, x) => Math.max(m, x.id), 0) + 1; }
+
+/* ==================== 进入主界面 ==================== */
+function enterMain() {
+  $("mainView").classList.remove("hidden");
+  renderAsk();
+  renderDash();
+  renderLog();
+  renderFeat();
+  renderWb();
+  initCharts();
+}
+
+/* ==================== Tab 切换 ==================== */
+function switchTab(tab) {
+  state.tab = tab;
+  const map = { ask: "navAsk", dash: "navDash", log: "navLog", feat: "navFeat", wb: "navWb" };
+  Object.keys(map).forEach(k => $(map[k]).classList.toggle("active", k === tab));
+  ["ask", "dash", "log", "feat", "wb"].forEach(k => $("tab" + k[0].toUpperCase() + k.slice(1)).classList.toggle("hidden", k !== tab));
+  if (tab === "dash") {
+    setTimeout(() => { Object.values(chartInstances).forEach(c => c && c.resize()); }, 60);
+  }
+}
+
+/* ==================== 看板渲染 ==================== */
+function renderDash() {
+  const totalQ = logRecords.reduce((s, r) => s + r.q, 0);
+  const weekQ = trend.reduce((s, r) => s + r.q, 0);
+  const mastered = wrongRecords.filter(w => w.status === "mastered").length;
+  const repRate = wrongRecords.length ? Math.round(mastered / wrongRecords.length * 100) : 0;
+  const recentAcc = trend.length ? Math.round(trend.slice(-3).reduce((s, r) => s + r.acc, 0) / Math.min(3, trend.length)) : null;
+  const weakKp = mastery.filter(m => m.v < 70).length;
+
+  $("mToday").textContent = trend.length ? trend[trend.length - 1].q : 0;
+  $("mTodayDelta").textContent = trend.length > 1 ? "较昨日 +" + (trend[trend.length - 1].q - trend[trend.length - 2].q) : "暂无练习";
+  $("mTotal").textContent = totalQ + " 题";
+  $("mTotalDelta").textContent = "本周 " + weekQ + " 题";
+  $("mAcc").textContent = recentAcc == null ? "--" : recentAcc + "%";
+  $("mAccDelta").textContent = recentAcc == null ? "暂无数据" : "近期稳定";
+  $("mAccDelta").className = "d up";
+  $("mStreak").textContent = 0;
+
+  $("goalQ").textContent = weekQ + " / 120";
+  $("goalQBar").style.width = Math.min(100, Math.round(weekQ / 120 * 100)) + "%";
+  $("goalR").textContent = repRate + "%";
+  $("goalRBar").style.width = repRate + "%";
+  $("goalK").textContent = (6 - weakKp) + " / 6";
+  $("goalKBar").style.width = Math.round((6 - weakKp) / 6 * 100) + "%";
+
+  /* 薄弱知识点 Top3 */
+  const weak = mastery.slice().sort((a, b) => a.v - b.v).slice(0, 3);
+  $("weakList").innerHTML = weak.length ? weak.map(m => `
+    <div class="weak-row">
+      <div class="wk-name">
+        <div class="t">${SUBJ[m.key].name}</div>
+        <div class="d">${m.v < 65 ? "基础概念需补强，优先回到课本例题" : "方法不熟，建议针对错题复练突破"}</div>
+      </div>
+      <div class="wk-val">${m.v}%</div>
+    </div>`).join("") : '<div class="empty" style="padding:18px 0">暂无掌握度数据，完成练习后自动生成薄弱点分析</div>';
+
+  /* 最近动态 */
+  const feed = logRecords.slice(0, 3);
+  $("feedList").innerHTML = feed.length ? feed.map(r => `
+    <div class="feed-row">
+      <div class="feed-dot"></div>
+      <div class="feed-main">
+        <div class="feed-t">${esc(r.type)}</div>
+        <div class="feed-d">${esc(r.date)} · ${STATUS_META[r.status].label} · 正确率 ${r.acc == null ? "待评" : r.acc + "%"}</div>
+      </div>
+    </div>`).join("") : '<div class="empty" style="padding:18px 0">暂无学习动态，从搜题答疑加入练习记录后展示</div>';
+}
+
+/* ==================== 图表 ==================== */
+const chartInstances = {};
+let chartsInited = false;
+
+function baseAxis() {
+  return {
+    axisLine: { lineStyle: { color: "#E7E2D6" } },
+    axisLabel: { color: "#52525B", fontSize: 11 },
+    splitLine: { lineStyle: { color: "#EDE9DF" } }
+  };
+}
+
+function initCharts() {
+  if (chartsInited) return;
+  chartsInited = true;
+
+  /* 趋势：柱（题量）+ 线（正确率） */
+  const trendChart = echarts.init($("trendChart"));
+  trendChart.setOption({
+    title: trend.length ? undefined : { text: "暂无练习数据", left: "center", top: "center", textStyle: { color: "#71717A", fontSize: 12, fontWeight: 400 } },
+    tooltip: { trigger: "axis", confine: true },
+    legend: { bottom: 0, type: "scroll", textStyle: { fontSize: 11, color: "#52525B" } },
+    grid: { left: "10%", right: "12%", top: "12%", bottom: "22%" },
+    xAxis: Object.assign({ type: "category", data: trend.map(t => t.date) }, baseAxis()),
+    yAxis: [
+      Object.assign({ type: "value", name: "题量", nameTextStyle: { fontSize: 10, color: "#71717A" } }, baseAxis()),
+      Object.assign({ type: "value", name: "%", min: 0, max: 100, nameTextStyle: { fontSize: 10, color: "#71717A" } }, baseAxis())
+    ],
+    series: [
+      {
+        name: "练习题量", type: "bar", data: trend.map(t => t.q),
+        barWidth: "38%", itemStyle: { color: "#0F766E", borderRadius: [5, 5, 0, 0] }
+      },
+      {
+        name: "正确率", type: "line", yAxisIndex: 1, data: trend.map(t => t.acc),
+        smooth: true, symbol: "circle", symbolSize: 7,
+        lineStyle: { width: 2.5, color: "#1D4ED8" }, itemStyle: { color: "#1D4ED8" }
+      }
+    ]
+  });
+  chartInstances.trend = trendChart;
+
+  /* 九科掌握度横向条形 */
+  const masterChart = echarts.init($("masterChart"));
+  const mData = mastery.slice().sort((a, b) => a.v - b.v);
+  masterChart.setOption({
+    title: mastery.length ? undefined : { text: "暂无掌握度数据", left: "center", top: "center", textStyle: { color: "#71717A", fontSize: 12, fontWeight: 400 } },
+    tooltip: { trigger: "axis", confine: true, axisPointer: { type: "shadow" } },
+    grid: { left: "26%", right: "12%", top: "6%", bottom: "8%" },
+    xAxis: Object.assign({ type: "value", max: 100 }, baseAxis()),
+    yAxis: Object.assign({
+      type: "category", data: mData.map(m => SUBJ[m.key].name),
+      axisLabel: { color: "#52525B", fontSize: 11 }
+    }, baseAxis()),
+    series: [{
+      name: "掌握度", type: "bar", data: mData.map(m => m.v),
+      barWidth: "55%", boundaryGap: true,
+      itemStyle: { color: "#0F766E", borderRadius: [0, 5, 5, 0] },
+      label: { show: true, position: "right", fontSize: 10, color: "#52525B", formatter: p => p.value + "%" }
+    }]
+  });
+  chartInstances.master = masterChart;
+
+  /* 错题构成环形 */
+  const wrongChart = echarts.init($("wrongChart"));
+  const pieColors = ["#DC2626", "#B45309", "#1D4ED8", "#6D28D9"];
+  wrongChart.setOption({
+    title: wrongByCause.length ? undefined : { text: "暂无错题数据", left: "center", top: "center", textStyle: { color: "#71717A", fontSize: 12, fontWeight: 400 } },
+    tooltip: { trigger: "item", confine: true },
+    legend: { bottom: 0, type: "scroll", textStyle: { fontSize: 11, color: "#52525B" } },
+    series: [{
+      name: "错题构成", type: "pie", radius: ["42%", "66%"], center: ["50%", "44%"],
+      avoidLabelOverlap: true,
+      label: { show: true, formatter: p => p.name + "\n" + p.value + " 题" },
+      data: wrongByCause.map((d, i) => ({ name: d.name, value: d.v, itemStyle: { color: pieColors[i] } }))
+    }]
+  });
+  chartInstances.wrong = wrongChart;
+
+  Object.values(chartInstances).forEach(c => new ResizeObserver(() => c.resize()).observe(c.getDom()));
+}
+
+/* ==================== 练习记录 ==================== */
+function setLogFilter(f) {
+  state.logFilter = f;
+  document.querySelectorAll("#logFilterBar .f-pill").forEach(b => b.classList.toggle("active", b.dataset.qf === f));
+  renderLog();
+}
+function renderLog() {
+  const q = state.logQuery.trim().toLowerCase();
+  const list = logRecords.filter(r =>
+    (state.logFilter === "all" || r.status === state.logFilter) &&
+    kwMatch([r.type, r.kp, SUBJ[r.subj].name], q)
+  );
+  const box = $("logList");
+  if (!list.length) { box.innerHTML = '<div class="empty">未找到匹配的练习记录</div>'; return; }
+  box.innerHTML = list.map(r => {
+    const s = STATUS_META[r.status];
+    const subj = SUBJ[r.subj];
+    return `<div class="rec-card">
+      <div class="rec-top">
+        <div class="rec-main">
+          <span class="subj-tag" style="background:${subj.color}1A;color:${subj.color}">${subj.name}</span>
+          <span class="rec-type">${esc(r.type)}</span>
+        </div>
+        <span class="rec-date">${esc(r.date)}</span>
+      </div>
+      <div class="rec-meta">
+        <span class="m">题量 <b>${r.q}</b></span>
+        <span class="m">正确率 <b>${r.acc == null ? "待评" : r.acc + "%"}</b></span>
+        <span class="m">用时 <b>${r.minutes} 分钟</b></span>
+        <span class="badge ${s.cls}">${s.label}</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ==================== 精选好题 ==================== */
+function setFeatFilter(kp) {
+  state.featFilter = kp;
+  document.querySelectorAll("#featFilterBar .f-pill").forEach(b => b.classList.toggle("active", b.dataset.kp === kp));
+  renderFeat();
+}
+function renderFeat() {
+  const featPool = questionBank.filter(b => b.diff === "较难" || b.diff === "中难");
+  const kps = [...new Set(featPool.map(f => f.kp))];
+  const bar = $("featFilterBar");
+  if (!bar.dataset.built) {
+    bar.innerHTML = '<button type="button" class="f-pill active" data-kp="all" onclick="setFeatFilter(\'all\')">全部考点</button>' +
+      kps.map(k => `<button type="button" class="f-pill" data-kp="${esc(k)}" onclick="setFeatFilter('${esc(k)}')">${esc(k)}</button>`).join("");
+    bar.dataset.built = "1";
+  }
+  const q = state.featQuery.trim().toLowerCase();
+  const list = featPool.filter(f =>
+    (state.featFilter === "all" || f.kp === state.featFilter) &&
+    kwMatch([f.title, f.kp, SUBJ[f.subj].name, GRADE_NAME[f.grade]], q)
+  );
+  const box = $("featList");
+  if (!list.length) { box.innerHTML = '<div class="empty">未找到匹配的精选好题</div>'; return; }
+  box.innerHTML = list.map(f => {
+    const subj = SUBJ[f.subj];
+    return `<div class="rec-card">
+      <div class="rec-top">
+        <div class="rec-main">
+          <span class="subj-tag" style="background:${subj.color}1A;color:${subj.color}">${subj.name}</span>
+          <span class="feat-kp">${esc(f.kp)}</span>
+          <span class="feat-diff">${esc(f.diff)}</span>
+        </div>
+        <span class="feat-src">${esc(f.src)}</span>
+      </div>
+      <div class="rec-body">${esc(f.title)}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ==================== 错题本 ==================== */
+function setWbMastery(m) {
+  state.wbMastery = m;
+  document.querySelectorAll("#wbMasteryBar .f-pill").forEach(b => b.classList.toggle("active", b.dataset.mf === m));
+  renderWb();
+}
+function setWbSubj(key) {
+  state.wbSubj = key;
+  document.querySelectorAll("#wbSubjBar .subj-btn").forEach(b => b.classList.toggle("active", b.dataset.subj === key));
+  renderWb();
+}
+function renderWbSubjBar() {
+  const bar = $("wbSubjBar");
+  const counts = {};
+  wrongRecords.forEach(w => { counts[w.subj] = (counts[w.subj] || 0) + 1; });
+  const keys = Object.keys(SUBJ);
+  bar.innerHTML = '<button type="button" class="subj-btn' + (state.wbSubj === "all" ? " active" : "") + '" data-subj="all" onclick="setWbSubj(\'all\')"><span>全部</span><span class="sb-cnt">' + wrongRecords.length + '</span></button>' +
+    keys.map(k => `<button type="button" class="subj-btn${state.wbSubj === k ? " active" : ""}" data-subj="${k}" onclick="setWbSubj('${k}')">
+      <span>${SUBJ[k].name}</span><span class="sb-cnt">${counts[k] || 0}</span></button>`).join("");
+}
+function renderWb() {
+  renderWbSubjBar();
+  const total = wrongRecords.length;
+  const un = wrongRecords.filter(w => w.status === "unmastered").length;
+  $("wbTotal").textContent = total;
+  $("wbUnmastered").textContent = un;
+  $("wbMastered").textContent = total - un;
+
+  const q = state.wbQuery.trim().toLowerCase();
+  let list = wrongRecords.filter(w =>
+    (state.wbSubj === "all" || w.subj === state.wbSubj) &&
+    kwMatch([w.title, w.why, w.note, SUBJ[w.subj].name], q)
+  );
+  if (state.wbMastery === "starred") list = list.filter(w => w.starred);
+  else if (state.wbMastery !== "all") list = list.filter(w => w.status === state.wbMastery);
+
+  const box = $("wbList");
+  if (!list.length) { box.innerHTML = '<div class="empty">未找到匹配的错题</div>'; return; }
+  box.innerHTML = list.map(w => {
+    const s = WB_STATUS_META[w.status];
+    const subj = SUBJ[w.subj];
+    return `<div class="rec-card">
+      <div class="rec-top">
+        <div class="rec-main">
+          <span class="subj-tag" style="background:${subj.color}1A;color:${subj.color}">${subj.name}</span>
+          <span class="rec-type">${esc(w.title)}</span>
+        </div>
+        <button type="button" class="star-btn ${w.starred ? "on" : ""}" onclick="toggleStar(${w.id})" aria-label="重点标记">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 1-5 4.8 1.3 7L12 17l-6.3 4.3L7 14.3 2 9.5l7-1Z"/></svg>
+        </button>
+      </div>
+      <div class="rec-meta" style="margin-bottom:8px">
+        <span class="err-why">${esc(w.why)}</span>
+        <span class="m">复练 <b>${w.reps}</b> 次</span>
+        <span class="rec-date">${esc(w.date)}</span>
+        <span class="badge ${s.cls}">${s.label}</span>
+      </div>
+      <div class="rec-note">我的笔记：${esc(w.note)}</div>
+      <div class="rec-ops">
+        ${w.status === "unmastered"
+          ? `<button type="button" class="op-btn primary" onclick="toggleWbStatus(${w.id})">标记为已掌握</button>`
+          : `<button type="button" class="op-btn danger" onclick="toggleWbStatus(${w.id})">改回待攻克</button>`}
+      </div>
+    </div>`;
+  }).join("");
+}
+function toggleStar(id) {
+  const w = wrongRecords.find(x => x.id === id);
+  w.starred = !w.starred;
+  renderWb();
+  toast(w.starred ? "已加入重点标记" : "已取消重点标记");
+}
+function toggleWbStatus(id) {
+  const w = wrongRecords.find(x => x.id === id);
+  w.status = w.status === "unmastered" ? "mastered" : "unmastered";
+  renderWb();
+  toast(w.status === "mastered" ? "已标记为掌握，继续保持" : "已改回待攻克");
+}
+
+/* ==================== 搜题答疑 ==================== */
+function setAskType(tp) {
+  state.askType = tp;
+  document.querySelectorAll("#askTypeChips .type-chip").forEach(b => b.classList.toggle("active", b.dataset.tp === tp));
+}
+function pickAskImage() { $("askFile").click(); }
+function onAskImage(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  state.askImage = URL.createObjectURL(f);
+  const img = $("askPreview");
+  img.src = state.askImage;
+  img.classList.remove("hidden");
+  $("askUpload").classList.add("has-img");
+  $("askUploadEmpty").classList.add("hidden");
+}
+function filterBank() {
+  const q = state.askQuery.trim().toLowerCase();
+  return questionBank.filter(b =>
+    (state.askGrade === "all" || b.grade === state.askGrade) &&
+    (state.askSubj === "all" || b.subj === state.askSubj) &&
+    (state.askType === "all" || b.type === state.askType) &&
+    (state.askKp === "all" || b.kp === state.askKp) &&
+    kwMatch([b.title, b.kp, b.type, SUBJ[b.subj].name, GRADE_NAME[b.grade]], q)
+  );
+}
+function setAskKp(kp) {
+  state.askKp = kp;
+  document.querySelectorAll("#askKpChips .type-chip").forEach(b => b.classList.toggle("active", b.dataset.kp === kp));
+  renderAsk();
+}
+function onAskFilterChange() {
+  state.askGrade = $("askGrade").value;
+  state.askSubj = $("askSubj").value;
+  state.askKp = "all";
+  renderAsk();
+}
+function currentKpList() {
+  const grades = state.askGrade === "all" ? GRADES : [state.askGrade];
+  const subs = state.askSubj === "all" ? Object.keys(SUBJ) : [state.askSubj];
+  const set = new Set();
+  grades.forEach(g => subs.forEach(s => (KNOWLEDGE_MAP[s][g] || []).forEach(k => set.add(k))));
+  return [...set];
+}
+function renderAskKpChips() {
+  const box = $("askKpChips");
+  if (!box) return;
+  const list = currentKpList();
+  if (state.askKp !== "all" && !list.includes(state.askKp)) state.askKp = "all";
+  box.innerHTML = `<button type="button" class="type-chip ${state.askKp === "all" ? "active" : ""}" data-kp="all" onclick="setAskKp('all')">全部知识点</button>` +
+    list.map(k => `<button type="button" class="type-chip ${state.askKp === k ? "active" : ""}" data-kp="${esc(k)}" onclick="setAskKp('${esc(k)}')">${esc(k)}</button>`).join("");
+}
+function qaCardHtml(b) {
+  const subj = SUBJ[b.subj];
+  return `<div class="rec-card">
+    <div class="rec-top">
+      <div class="rec-main">
+        <span class="subj-tag" style="background:${subj.color}1A;color:${subj.color}">${subj.name}</span>
+        <span style="font-size:11px;font-weight:800;color:#0284C7;background:#EFF6FF;border-radius:7px;padding:2px 8px">${GRADE_NAME[b.grade]}</span>
+        <span class="feat-kp">${esc(b.kp)}</span>
+        <span class="feat-diff">${esc(b.diff)}</span>
+      </div>
+      <span class="feat-src">${esc(b.src)}</span>
+    </div>
+    <div class="rec-body">${esc(b.title)}</div>
+    <div class="qa-section-hd">分步解析</div>
+    <ol class="steps">${b.steps.map((s, i) => `<li><span class="step-no">${i + 1}</span><span>${esc(s)}</span></li>`).join("")}</ol>
+    <div class="qa-answer">答案要点：${esc(b.answer)}</div>
+    <div class="rec-ops">
+      <button type="button" class="op-btn primary" onclick="addToLog(${b.id})">加入练习记录</button>
+      <button type="button" class="op-btn" onclick="addToWrong(${b.id})">加入错题本</button>
+    </div>
+  </div>`;
+}
+function mockAskHtml() {
+  const q = esc(state.askQuery.trim() || "上传的题目");
+  return `<div class="rec-card">
+    <div class="rec-top">
+      <div class="rec-main"><span class="feat-kp">通用思路</span></div>
+      <span class="feat-src">题库暂未收录该题</span>
+    </div>
+    <div class="rec-body">题目：${q}</div>
+    <div class="qa-section-hd">建议解题步骤</div>
+    <ol class="steps">
+      <li><span class="step-no">1</span><span>通读题干，圈出已知条件、所求问题与关键数据。</span></li>
+      <li><span class="step-no">2</span><span>判断题型与对应知识点，回忆相关公式、定理或方法模板。</span></li>
+      <li><span class="step-no">3</span><span>先写清思路框架，再逐步演算；完成后回代检验答案是否合理。</span></li>
+    </ol>
+    <div class="qa-answer">若仍卡壳，可把题干换成考点名称再搜，或加入错题本后续复练。</div>
+    <div class="rec-ops">
+      <button type="button" class="op-btn" onclick="addToWrongFree()">加入错题本</button>
+    </div>
+  </div>`;
+}
+function renderAsk() {
+  renderAskKpChips();
+  const list = filterBank();
+  const box = $("askResult");
+  if (!state.askSubmitted) {
+    box.innerHTML = `<div class="rec-body" style="margin:0 0 10px;color:var(--sub)">热门题型先看，输入关键词或上传题目可精确搜题。</div>` +
+      list.slice(0, 4).map(qaCardHtml).join("");
+    return;
+  }
+  if (!list.length) { box.innerHTML = mockAskHtml(); return; }
+  box.innerHTML = `<div class="rec-body" style="margin:0 0 10px;color:var(--sub)">共检索到 ${list.length} 道匹配题，点击查看分步解析。</div>` +
+    list.map(qaCardHtml).join("");
+}
+function submitAsk() {
+  const q = state.askQuery.trim();
+  if (!q && !state.askImage) { toast("请输入题干关键词或先上传题目"); return; }
+  state.askSubmitted = true;
+  renderAsk();
+}
+function addToLog(bid) {
+  const b = questionBank.find(x => x.id === bid);
+  if (!b) return;
+  logRecords.unshift({
+    id: nextId(logRecords), subj: b.subj, type: b.kp + " · " + b.title.slice(0, 18),
+    date: "刚刚", status: "running", q: 1, acc: null, minutes: 0, kp: b.kp
+  });
+  renderLog(); renderDash(); renderAsk();
+  toast("已加入练习记录");
+}
+function addToWrong(bid) {
+  const b = questionBank.find(x => x.id === bid);
+  if (!b) return;
+  wrongRecords.unshift({
+    id: nextId(wrongRecords), subj: b.subj, title: b.title, why: "待归类",
+    note: b.answer, status: "unmastered", starred: false, reps: 0, date: "刚刚"
+  });
+  renderWb(); renderDash();
+  toast("已加入错题本");
+}
+function addToWrongFree() {
+  const t = state.askQuery.trim() || "上传题目待整理";
+  wrongRecords.unshift({
+    id: nextId(wrongRecords), subj: state.askSubj === "all" ? "math" : state.askSubj, title: t,
+    why: "待归类", note: "解题思路待补充", status: "unmastered", starred: false, reps: 0, date: "刚刚"
+  });
+  renderWb(); renderDash();
+  toast("已加入错题本");
+}
+
+/* ==================== 启动 ==================== */
+enterMain();
+</script>
+</body>
+</html>
